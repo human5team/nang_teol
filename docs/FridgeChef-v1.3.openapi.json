@@ -1,0 +1,1790 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "냉털셰프 AI · Flask MVP",
+    "version": "1.3.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/chef/chat": {
+      "post": {
+        "operationId": "chat",
+        "summary": "입맛 맞춤 대화",
+        "description": "최근 14개만 전달. 현재 프로필 우선.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              },
+              "examples": {
+                "question": {
+                  "value": {
+                    "profile": {
+                      "id": "profile-solo",
+                      "name": "자취생 모드",
+                      "servings": 1,
+                      "allergies": null,
+                      "dislikes": null,
+                      "appliances": [
+                        "에어프라이어",
+                        "전자레인지"
+                      ],
+                      "spiceLevel": "매운맛"
+                    },
+                    "messages": [
+                      {
+                        "role": "user",
+                        "text": "두부에 곁들일 매운 양념 비율을 알려줘."
+                      }
+                    ]
+                  }
+                },
+                "followUp": {
+                  "value": {
+                    "profile": {
+                      "id": "profile-solo",
+                      "name": "자취생 모드",
+                      "servings": 1,
+                      "allergies": [
+                        "우유"
+                      ],
+                      "dislikes": [
+                        "오이"
+                      ],
+                      "appliances": [
+                        "에어프라이어",
+                        "전자레인지"
+                      ],
+                      "spiceLevel": "매운맛"
+                    },
+                    "messages": [
+                      {
+                        "role": "user",
+                        "text": "두부에 곁들일 매운 양념 비율을 알려줘."
+                      }
+                    ],
+                    "recipeContext": {
+                      "id": "recipe-001-0",
+                      "title": "매콤 두부구이",
+                      "summary": "겉을 바삭하게 구운 두부",
+                      "cookTime": "15분",
+                      "difficulty": "쉬움",
+                      "servings": 1,
+                      "spiceLevel": "매운맛",
+                      "applianceUsed": "에어프라이어",
+                      "usedIngredients": [
+                        "두부 1/2모",
+                        "대파 1큰술"
+                      ],
+                      "extraIngredients": [],
+                      "seasonings": [
+                        {
+                          "name": "고춧가루",
+                          "amount": "1작은술"
+                        },
+                        {
+                          "name": "간장",
+                          "amount": "1작은술"
+                        }
+                      ],
+                      "substitutions": [
+                        {
+                          "original": "간장",
+                          "alternative": "소금 한 꼬집과 물 1작은술",
+                          "reason": "간장이 없을 때 간을 맞춥니다."
+                        }
+                      ],
+                      "steps": [
+                        "두부의 물기를 닦고 넓게 썹니다.",
+                        "대파와 양념을 섞어 바르고 에어프라이어에서 180도로 10분 굽습니다."
+                      ],
+                      "chefTip": "두부를 겹치지 않게 놓으세요."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatReply"
+                },
+                "examples": {
+                  "success": {
+                    "value": {
+                      "reply": "## 1인분 양념\n- 간장 1작은술\n- 고춧가루 1/2작은술\n- 물 1작은술\n조리 전 신선도와 알레르기 유발 성분을 확인하세요."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_PROFILE, INVALID_MESSAGES, INVALID_CONTEXT, INVALID_FIELD",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INVALID_JSON": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_JSON",
+                        "message": "JSON 본문이 비었거나 형식이 잘못되었습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_PROFILE": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_PROFILE",
+                        "message": "프로필 필드와 선택값을 확인해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_MESSAGES": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_MESSAGES",
+                        "message": "질문과 대화 내역을 확인해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_CONTEXT": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_CONTEXT",
+                        "message": "선택한 레시피 형식을 확인해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_FIELD": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "필드명과 자료형을 확인해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_PERMISSION_DENIED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_PERMISSION_DENIED": {
+                    "value": {
+                      "error": {
+                        "code": "AI_PERMISSION_DENIED",
+                        "message": "AI 서비스 접근 권한을 확인해야 합니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "BODY_TOO_LARGE": {
+                    "value": {
+                      "error": {
+                        "code": "BODY_TOO_LARGE",
+                        "message": "요청 본문을 15 MiB 이하로 줄여 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA_TYPE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "UNSUPPORTED_MEDIA_TYPE": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_MEDIA_TYPE",
+                        "message": "JSON 형식으로 전송해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMITED",
+                        "message": "요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "AI_NOT_CONFIGURED, INTERNAL_ERROR",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_NOT_CONFIGURED": {
+                    "value": {
+                      "error": {
+                        "code": "AI_NOT_CONFIGURED",
+                        "message": "서버의 AI 설정이 필요합니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INTERNAL_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버 처리 중 오류가 발생했습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI_INVALID_OUTPUT, AI_CONSTRAINT_FAILED, AI_UPSTREAM_ERROR",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_INVALID_OUTPUT": {
+                    "value": {
+                      "error": {
+                        "code": "AI_INVALID_OUTPUT",
+                        "message": "AI 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "AI_CONSTRAINT_FAILED": {
+                    "value": {
+                      "error": {
+                        "code": "AI_CONSTRAINT_FAILED",
+                        "message": "추천 조건을 확인할 수 없어 결과를 표시하지 않았습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "AI_UPSTREAM_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "AI_UPSTREAM_ERROR",
+                        "message": "AI 서비스 연결에 실패했습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_TIMEOUT": {
+                    "value": {
+                      "error": {
+                        "code": "AI_TIMEOUT",
+                        "message": "AI 응답 시간이 초과되었습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scan": {
+      "post": {
+        "operationId": "scan",
+        "summary": "사진 분석 또는 재료 재추천",
+        "description": "두 입력은 상호 배타적. photoFormatOnly는 1픽셀 형식 예시로 422 예상. 성공 예시는 override 기준.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanRequest"
+              },
+              "examples": {
+                "photoFormatOnly": {
+                  "value": {
+                    "profile": {
+                      "id": "profile-solo",
+                      "name": "자취생 모드",
+                      "servings": 1,
+                      "allergies": null,
+                      "dislikes": null,
+                      "appliances": [
+                        "에어프라이어",
+                        "전자레인지"
+                      ],
+                      "spiceLevel": "매운맛"
+                    },
+                    "imageBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+                    "mimeType": "image/png"
+                  }
+                },
+                "override": {
+                  "value": {
+                    "profile": {
+                      "id": "profile-solo",
+                      "name": "자취생 모드",
+                      "servings": 1,
+                      "allergies": [
+                        "우유"
+                      ],
+                      "dislikes": [
+                        "오이"
+                      ],
+                      "appliances": [
+                        "에어프라이어",
+                        "전자레인지"
+                      ],
+                      "spiceLevel": "매운맛"
+                    },
+                    "ingredientsOverride": [
+                      "두부",
+                      "대파",
+                      "오이"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResult"
+                },
+                "examples": {
+                  "success": {
+                    "value": {
+                      "recognizedIngredients": [
+                        "두부",
+                        "대파",
+                        "오이"
+                      ],
+                      "overview": "두부와 대파로 만드는 매운맛 요리 세 가지입니다.",
+                      "allergyCheckNote": "우유와 비선호 음식인 오이를 제외했습니다. 조리 전 신선도와 가공품의 알레르기 유발 성분을 직접 확인하세요.",
+                      "recipes": [
+                        {
+                          "id": "recipe-001-0",
+                          "title": "매콤 두부구이",
+                          "summary": "겉을 바삭하게 구운 두부",
+                          "cookTime": "15분",
+                          "difficulty": "쉬움",
+                          "servings": 1,
+                          "spiceLevel": "매운맛",
+                          "applianceUsed": "에어프라이어",
+                          "usedIngredients": [
+                            "두부 1/2모",
+                            "대파 1큰술"
+                          ],
+                          "extraIngredients": [],
+                          "seasonings": [
+                            {
+                              "name": "고춧가루",
+                              "amount": "1작은술"
+                            },
+                            {
+                              "name": "간장",
+                              "amount": "1작은술"
+                            }
+                          ],
+                          "substitutions": [
+                            {
+                              "original": "간장",
+                              "alternative": "소금 한 꼬집과 물 1작은술",
+                              "reason": "간장이 없을 때 간을 맞춥니다."
+                            }
+                          ],
+                          "steps": [
+                            "두부의 물기를 닦고 넓게 썹니다.",
+                            "대파와 양념을 섞어 바르고 에어프라이어에서 180도로 10분 굽습니다."
+                          ],
+                          "chefTip": "두부를 겹치지 않게 놓으세요."
+                        },
+                        {
+                          "id": "recipe-001-1",
+                          "title": "대파 두부찜",
+                          "summary": "대파 향을 더한 촉촉한 찜",
+                          "cookTime": "7분",
+                          "difficulty": "쉬움",
+                          "servings": 1,
+                          "spiceLevel": "매운맛",
+                          "applianceUsed": "전자레인지",
+                          "usedIngredients": [
+                            "두부 1/2모",
+                            "대파 1큰술"
+                          ],
+                          "extraIngredients": [],
+                          "seasonings": [
+                            {
+                              "name": "고춧가루",
+                              "amount": "1작은술"
+                            },
+                            {
+                              "name": "간장",
+                              "amount": "1작은술"
+                            }
+                          ],
+                          "substitutions": [
+                            {
+                              "original": "간장",
+                              "alternative": "소금 한 꼬집과 물 1작은술",
+                              "reason": "간장이 없을 때 간을 맞춥니다."
+                            }
+                          ],
+                          "steps": [
+                            "전자레인지용 그릇에 썬 두부를 담습니다.",
+                            "대파와 양념을 올려 700W에서 3분 가열합니다."
+                          ],
+                          "chefTip": "대파를 얇게 썰면 향이 잘 퍼집니다."
+                        },
+                        {
+                          "id": "recipe-001-2",
+                          "title": "으깬 두부무침",
+                          "summary": "기구 없이 만드는 두부 반찬",
+                          "cookTime": "5분",
+                          "difficulty": "쉬움",
+                          "servings": 1,
+                          "spiceLevel": "매운맛",
+                          "applianceUsed": "기구 불필요",
+                          "usedIngredients": [
+                            "두부 1/2모",
+                            "대파 1큰술"
+                          ],
+                          "extraIngredients": [],
+                          "seasonings": [
+                            {
+                              "name": "고춧가루",
+                              "amount": "1작은술"
+                            },
+                            {
+                              "name": "간장",
+                              "amount": "1작은술"
+                            }
+                          ],
+                          "substitutions": [
+                            {
+                              "original": "간장",
+                              "alternative": "소금 한 꼬집과 물 1작은술",
+                              "reason": "간장이 없을 때 간을 맞춥니다."
+                            }
+                          ],
+                          "steps": [
+                            "바로 먹을 수 있는 두부의 물기를 빼고 으깹니다.",
+                            "다진 대파와 양념을 넣고 버무립니다."
+                          ],
+                          "chefTip": "먹기 직전에 버무리세요."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_JSON, INVALID_PROFILE, INVALID_SCAN_INPUT, INVALID_INGREDIENTS, INVALID_IMAGE, INVALID_FIELD",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INVALID_JSON": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_JSON",
+                        "message": "JSON 본문이 비었거나 형식이 잘못되었습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_PROFILE": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_PROFILE",
+                        "message": "프로필 필드와 선택값을 확인해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_SCAN_INPUT": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_SCAN_INPUT",
+                        "message": "사진 또는 수정 재료 중 한 가지만 보내 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_INGREDIENTS": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_INGREDIENTS",
+                        "message": "서로 다른 재료를 1~30개 입력해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_IMAGE": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_IMAGE",
+                        "message": "사진 데이터를 읽을 수 없습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INVALID_FIELD": {
+                    "value": {
+                      "error": {
+                        "code": "INVALID_FIELD",
+                        "message": "필드명과 자료형을 확인해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "AI_PERMISSION_DENIED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_PERMISSION_DENIED": {
+                    "value": {
+                      "error": {
+                        "code": "AI_PERMISSION_DENIED",
+                        "message": "AI 서비스 접근 권한을 확인해야 합니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "BODY_TOO_LARGE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "BODY_TOO_LARGE": {
+                    "value": {
+                      "error": {
+                        "code": "BODY_TOO_LARGE",
+                        "message": "요청 본문을 15 MiB 이하로 줄여 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "UNSUPPORTED_MEDIA_TYPE, UNSUPPORTED_IMAGE_TYPE",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "UNSUPPORTED_MEDIA_TYPE": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_MEDIA_TYPE",
+                        "message": "JSON 형식으로 전송해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "UNSUPPORTED_IMAGE_TYPE": {
+                    "value": {
+                      "error": {
+                        "code": "UNSUPPORTED_IMAGE_TYPE",
+                        "message": "JPEG, PNG, WebP, GIF 사진만 지원합니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "NO_INGREDIENTS, NO_MATCH",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "NO_INGREDIENTS": {
+                    "value": {
+                      "error": {
+                        "code": "NO_INGREDIENTS",
+                        "message": "재료를 확인할 수 없습니다. 다른 사진을 선택해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "NO_MATCH": {
+                    "value": {
+                      "error": {
+                        "code": "NO_MATCH",
+                        "message": "현재 조건으로 서로 다른 요리 세 가지를 만들 수 없습니다. 재료를 추가해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Retry-After": {
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "error": {
+                        "code": "RATE_LIMITED",
+                        "message": "요청이 많습니다. 잠시 후 다시 시도해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "AI_NOT_CONFIGURED, INTERNAL_ERROR",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_NOT_CONFIGURED": {
+                    "value": {
+                      "error": {
+                        "code": "AI_NOT_CONFIGURED",
+                        "message": "서버의 AI 설정이 필요합니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "INTERNAL_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버 처리 중 오류가 발생했습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "AI_INVALID_OUTPUT, AI_CONSTRAINT_FAILED, AI_UPSTREAM_ERROR",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_INVALID_OUTPUT": {
+                    "value": {
+                      "error": {
+                        "code": "AI_INVALID_OUTPUT",
+                        "message": "AI 응답 형식이 올바르지 않습니다. 다시 시도해 주세요.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "AI_CONSTRAINT_FAILED": {
+                    "value": {
+                      "error": {
+                        "code": "AI_CONSTRAINT_FAILED",
+                        "message": "추천 조건을 확인할 수 없어 결과를 표시하지 않았습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  },
+                  "AI_UPSTREAM_ERROR": {
+                    "value": {
+                      "error": {
+                        "code": "AI_UPSTREAM_ERROR",
+                        "message": "AI 서비스 연결에 실패했습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "AI_TIMEOUT",
+            "headers": {
+              "X-Request-ID": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "\\S"
+                }
+              },
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "AI_TIMEOUT": {
+                    "value": {
+                      "error": {
+                        "code": "AI_TIMEOUT",
+                        "message": "AI 응답 시간이 초과되었습니다.",
+                        "field": null,
+                        "requestId": "req-demo-001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TasteProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30,
+            "pattern": "\\S"
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "allergies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "minItems": 0,
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "dislikes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "minItems": 0,
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "appliances": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "minItems": 0,
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "spiceLevel": {
+            "type": "string",
+            "enum": [
+              "순한맛",
+              "보통맛",
+              "매운맛",
+              "아주 매운맛"
+            ]
+          },
+          "memo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "servings",
+          "allergies",
+          "dislikes",
+          "appliances",
+          "spiceLevel"
+        ]
+      },
+      "Turn": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ]
+      },
+      "ChatRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/TasteProfile"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "minItems": 1,
+            "maxItems": 40
+          },
+          "recipeContext": {
+            "$ref": "#/components/schemas/Recipe"
+          }
+        },
+        "required": [
+          "profile",
+          "messages"
+        ]
+      },
+      "ChatReply": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reply": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8000,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "reply"
+        ]
+      },
+      "PhotoRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/TasteProfile"
+          },
+          "imageBase64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 15728640,
+            "pattern": "\\S",
+            "contentEncoding": "base64"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "image/gif"
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "imageBase64",
+          "mimeType"
+        ]
+      },
+      "OverrideRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/TasteProfile"
+          },
+          "ingredientsOverride": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 30,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "profile",
+          "ingredientsOverride"
+        ]
+      },
+      "ScanRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PhotoRequest"
+          },
+          {
+            "$ref": "#/components/schemas/OverrideRequest"
+          }
+        ]
+      },
+      "ScanResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "recognizedIngredients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "overview": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "\\S"
+          },
+          "allergyCheckNote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          },
+          "recipes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Recipe"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "recognizedIngredients",
+          "overview",
+          "allergyCheckNote",
+          "recipes"
+        ]
+      },
+      "Recipe": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "\\S"
+          },
+          "cookTime": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 6,
+            "pattern": "^[1-9][0-9]{0,4}분$"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "쉬움",
+              "보통",
+              "어려움"
+            ]
+          },
+          "servings": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "spiceLevel": {
+            "type": "string",
+            "enum": [
+              "순한맛",
+              "보통맛",
+              "매운맛",
+              "아주 매운맛"
+            ]
+          },
+          "applianceUsed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "\\S"
+          },
+          "usedIngredients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "extraIngredients": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "\\S"
+            },
+            "minItems": 0,
+            "maxItems": 30
+          },
+          "seasonings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Seasoning"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "substitutions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Substitution"
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "maxItems": 30
+          },
+          "chefTip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "cookTime",
+          "difficulty",
+          "servings",
+          "spiceLevel",
+          "applianceUsed",
+          "usedIngredients",
+          "extraIngredients",
+          "seasonings",
+          "substitutions",
+          "steps",
+          "chefTip"
+        ]
+      },
+      "Seasoning": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "\\S"
+          },
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "name",
+          "amount"
+        ]
+      },
+      "Substitution": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "original": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "\\S"
+          },
+          "alternative": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "original",
+          "alternative",
+          "reason"
+        ]
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_JSON",
+              "INVALID_PROFILE",
+              "INVALID_MESSAGES",
+              "INVALID_CONTEXT",
+              "INVALID_SCAN_INPUT",
+              "INVALID_INGREDIENTS",
+              "INVALID_IMAGE",
+              "INVALID_FIELD",
+              "AI_PERMISSION_DENIED",
+              "NOT_FOUND",
+              "METHOD_NOT_ALLOWED",
+              "BODY_TOO_LARGE",
+              "UNSUPPORTED_MEDIA_TYPE",
+              "UNSUPPORTED_IMAGE_TYPE",
+              "NO_INGREDIENTS",
+              "NO_MATCH",
+              "RATE_LIMITED",
+              "AI_NOT_CONFIGURED",
+              "INTERNAL_ERROR",
+              "AI_INVALID_OUTPUT",
+              "AI_CONSTRAINT_FAILED",
+              "AI_UPSTREAM_ERROR",
+              "AI_TIMEOUT"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "\\S"
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "field",
+          "requestId"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+body {
+  background: #faf6f0;
+  color: #39291f;
+  font-family: system-ui, sans-serif;
+  word-break: keep-all;
+}
+button { cursor: pointer; }
+button[aria-current="page"] { color: #a63f1d; font-weight: 700; }
